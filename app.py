@@ -3,6 +3,7 @@
 import argparse
 import sqlite3
 import sys
+import webbrowser
 from pathlib import Path
 
 from portal.server import create_server
@@ -17,6 +18,7 @@ def main():
     parser.add_argument("--port", type=int, default=8000, help="Порт сервера (по умолчанию 8000)")
     parser.add_argument("--empty", action="store_true", help="Отдельная база без примеров")
     parser.add_argument("--db", type=Path, help="Свой файл SQLite")
+    parser.add_argument("--open", action="store_true", help="Открыть в браузере")
     args = parser.parse_args()
     if not 0 <= args.port <= 65535:
         parser.error("Номер порта должен быть от 0 до 65535.")
@@ -26,6 +28,8 @@ def main():
         with create_server(path, port=args.port, demo=not args.empty) as server:
             print(f"LinguaPort  http://127.0.0.1:{server.server_port}/", flush=True)
             print(f"SQLite   {path.resolve()}\nОстановка: Ctrl+C", flush=True)
+            if args.open:
+                webbrowser.open(f"http://127.0.0.1:{server.server_port}/")
             server.serve_forever()
     except KeyboardInterrupt:
         print("\nСервер остановлен.")
